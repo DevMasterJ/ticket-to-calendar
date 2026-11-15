@@ -79,7 +79,7 @@ every seller you add.
 
 ## Permissions
 
-`src/appsscript.json` asks only for what the add-on uses: the open email (not the mailbox), calendar events,
+`src/appsscript.json` asks only for what the add-on uses: the open email (not the mailbox), events in calendars you own,
 Drive files the add-on creates (`drive.file`), read-only contacts for guest suggestions, and external requests to
 Google's own APIs. The privacy policy explains each one: <https://webmasterj.dev/ticket-to-calendar/privacy>.
 

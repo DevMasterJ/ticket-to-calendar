@@ -35,6 +35,7 @@ function uploadUrl(msgId) {
 }
 
 function doGet(e) {
+  requireAllScopes();
   var msgId = String((e.parameter || {}).m || '');
   if (!/^[0-9a-f]{10,20}$/i.test(msgId)) {
     return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Open this from the add-on in Gmail.</p>');

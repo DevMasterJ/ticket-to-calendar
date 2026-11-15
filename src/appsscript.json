@@ -1,12 +1,12 @@
 {
   "timeZone": "Europe/Zagreb",
   "runtimeVersion": "V8",
-  "exceptionLogging": "STACKDRIVER",
+  "exceptionLogging": "NONE",
   "oauthScopes": [
     "https://www.googleapis.com/auth/gmail.addons.execute",
     "https://www.googleapis.com/auth/gmail.addons.current.message.readonly",
     "https://www.googleapis.com/auth/drive.file",
-    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.events.owned",
     "https://www.googleapis.com/auth/contacts.readonly",
     "https://www.googleapis.com/auth/contacts.other.readonly",
     "https://www.googleapis.com/auth/script.external_request"
@@ -17,10 +17,10 @@
   ],
   "addOns": {
     "common": {
-      "name": "Ticket → Calendar",
-      "logoUrl": "https://www.gstatic.com/images/icons/material/system/2x/confirmation_number_black_48dp.png",
+      "name": "Ticket to Calendar",
+      "logoUrl": "https://webmasterj.dev/assets/ticket-to-calendar-96.png",
       "layoutProperties": {
-        "primaryColor": "#1a73e8"
+        "primaryColor": "#8c6d1f"
       },
       "homepageTrigger": {
         "runFunction": "onHomepage",
@@ -42,27 +42,8 @@
       ]
     }
   },
-  "dependencies": {
-    "enabledAdvancedServices": [
-      {
-        "userSymbol": "Drive",
-        "serviceId": "drive",
-        "version": "v3"
-      },
-      {
-        "userSymbol": "Calendar",
-        "serviceId": "calendar",
-        "version": "v3"
-      },
-      {
-        "userSymbol": "People",
-        "serviceId": "peopleapi",
-        "version": "v1"
-      }
-    ]
-  },
   "webapp": {
     "executeAs": "USER_ACCESSING",
-    "access": "MYSELF"
+    "access": "ANYONE"
   }
 }

@@ -193,6 +193,13 @@ function trashFiles(ids) {
  * Gives the guests read access. Without invitations, Drive mustn't email anyone either, so guests without a
  * Google account (Drive can only share with them by email) are skipped. -> list of problems, for the result card.
  */
+/** Google's own reason from a failed Drive call, short. */
+function driveError(resp) {
+  var e = safeJson(resp.getContentText(), {}).error || {};
+  var msg = e.message || ('HTTP ' + resp.getResponseCode());
+  return msg.length > 160 ? msg.slice(0, 157) + '...' : msg;
+}
+
 function shareFiles(ids, guests, invite) {
   var problems = {};
   guests.forEach(function (g) {
@@ -201,9 +208,12 @@ function shareFiles(ids, guests, invite) {
     var resp = UrlFetchApp.fetchAll(ids.map(function (id) { return request('post', url(id, false), perm); }));
     ids.forEach(function (id, i) {
       if (resp[i].getResponseCode() < 300) return;
-      if (!invite) { problems[g] = g + ': not shared (no Google account; turn on invitations to share by email)'; return; }
+      if (!invite) {
+        problems[g] = g + ': not shared (' + driveError(resp[i]) + '). With invitations on, the tickets are shared by email.';
+        return;
+      }
       var r = UrlFetchApp.fetchAll([request('post', url(id, true), perm)])[0];
-      if (r.getResponseCode() >= 300) problems[g] = g + ': couldn\'t share the tickets (is the address right?)';
+      if (r.getResponseCode() >= 300) problems[g] = g + ': couldn\'t share the tickets (' + driveError(r) + ')';
     });
   });
   return Object.keys(problems).map(function (g) { return problems[g]; });
@@ -370,11 +380,17 @@ function pdfRef(p) {
 
 // ------------------------------------------------------------------ cards
 
+/** Google lets people untick permissions on the consent screen; ask again for all of them (not inside a try). */
+function requireAllScopes() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+}
+
 function onHomepage() {
+  requireAllScopes();
   var s = settings();
   var names = Object.keys(s.nicknames);
   return CardService.newCardBuilder()
-    .setHeader(CardService.newCardHeader().setTitle('Ticket → Calendar'))
+    .setHeader(CardService.newCardHeader().setTitle('Ticket to Calendar'))
     .addSection(CardService.newCardSection()
       .addWidget(textPara('Open a ticket email (Eventim, Entrio, mojekarte, Lisinski, CoreEvent, …) and this panel '
         + 'shows the event it found. Check it, add guests, and press <b>Create event</b>. The ticket PDFs go to '
@@ -385,6 +401,7 @@ function onHomepage() {
 }
 
 function onGmailMessage(e) {
+  requireAllScopes();
   try {
     var res = extract(loadCurrent(e));
     if (!res.ev) return [noTicketCard(res)];
@@ -410,7 +427,7 @@ function noTicketCard(res) {
     }).join('')))
     .addWidget(button('Create event anyway', 'onManual', params));
   return CardService.newCardBuilder()
-    .setHeader(CardService.newCardHeader().setTitle('Ticket → Calendar').setSubtitle(res.subject))
+    .setHeader(CardService.newCardHeader().setTitle('Ticket to Calendar').setSubtitle(res.subject))
     .addSection(section).build();
 }
 
@@ -616,6 +633,7 @@ function reminders(value, allday) {
 }
 
 function onCreate(e) {
+  requireAllScopes();
   var p = e.commonEventObject.parameters, st = formState(e), base = JSON.parse(p.base);
   loadCurrent(e);
   var allday = st.allday;
@@ -636,7 +654,7 @@ function onCreate(e) {
   try {
     var dup = findExisting(base.eventKey);
     if (dup && Date.now() - new Date(dup.created).getTime() < 120000) {
-      return notify('This event was just created: ' + (dup.summary || ''));
+      return notify('An event from this email was created less than 2 minutes ago, so this looks like a double click. To add another one, try again in a minute.');
     }
     return createEvent(base, st, start, end, allday, title);
   } finally {
@@ -709,6 +727,7 @@ function createEvent(base, st, start, end, allday, title) {
 // ------------------------------------------------------------------ settings
 
 function onSettings() {
+  requireAllScopes();
   return CardService.newUniversalActionResponseBuilder().displayAddOnCards([settingsCard()]).build();
 }
 
@@ -722,8 +741,8 @@ function settingsCard() {
   return CardService.newCardBuilder()
     .setHeader(CardService.newCardHeader().setTitle('Settings'))
     .addSection(CardService.newCardSection().setHeader('Nicknames')
-      .addWidget(textPara('One per line: <code>name = email</code>. They show up as checkboxes under Guests. '
-        + 'Names found in your Contacts are added here automatically.'))
+      .addWidget(textPara('One per line: <b>name = email</b>. Typing the name under Guests suggests that address. '
+        + 'Guests you pick from your contacts are added here automatically.'))
       .addWidget(input('nicknames', 'Nicknames', lines, 'ana = ana@example.com', true)))
     .addSection(CardService.newCardSection().setHeader('Event')
       .addWidget(input('duration', 'Length when the email has no end time (minutes)', String(s.duration))))
