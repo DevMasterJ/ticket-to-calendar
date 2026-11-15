@@ -1,0 +1,15 @@
+{
+  "name": "ticket-to-calendar",
+  "version": "1.0.0",
+  "description": "Gmail add-on: ticket emails to Google Calendar events",
+  "scripts": {
+    "test": "node test/samples.js",
+    "push": "clasp push --force"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@google/clasp": "^3.4.1"
+  },
+  "private": true
+}

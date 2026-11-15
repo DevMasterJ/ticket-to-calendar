@@ -1,0 +1,22 @@
+{
+  "scriptId": "<your Apps Script project id>",
+  "rootDir": "src",
+  "scriptExtensions": [
+    ".js",
+    ".gs"
+  ],
+  "htmlExtensions": [
+    ".html"
+  ],
+  "jsonExtensions": [
+    ".json"
+  ],
+  "filePushOrder": [
+    "src/Parsers.js",
+    "src/Mime.js",
+    "src/Core.js",
+    "src/Upload.js",
+    "src/Addon.js"
+  ],
+  "skipSubdirectories": false
+}
