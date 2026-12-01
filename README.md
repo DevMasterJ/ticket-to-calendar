@@ -9,6 +9,8 @@ Made for **Croatian ticket sellers** (and a few from neighbouring countries). An
 invitation works from anywhere, and you can always type an event in by hand. See
 [Adapting it to your country](#adapting-it-to-your-country).
 
+**Install:** [Ticket to Calendar on the Google Workspace Marketplace](https://workspace.google.com/marketplace/app/ticket_to_calendar/478655721029)
+
 Website, privacy policy and terms: <https://webmasterj.dev/ticket-to-calendar/>
 
 ## How it works
